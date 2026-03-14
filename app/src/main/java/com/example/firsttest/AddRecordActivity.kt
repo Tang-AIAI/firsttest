@@ -1,6 +1,7 @@
 package com.example.firsttest
 
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -17,16 +22,57 @@ import androidx.compose.ui.unit.sp
 class AddRecordActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val db = DBHelper(this)
+
         setContent {
+
+            var hospital by remember { mutableStateOf("") }
+            var cost by remember { mutableStateOf("") }
+
             Column(modifier = Modifier.padding(16.dp)) {
+
                 Text("Add Medical Record", fontSize = 24.sp)
+
                 Spacer(modifier = Modifier.height(16.dp))
-                TextField(value = "", onValueChange = {}, label = { Text("Hospital Name") })
+
+                TextField(
+                    value = hospital,
+                    onValueChange = { hospital = it },
+                    label = { Text("Hospital Name") }
+                )
+
                 Spacer(modifier = Modifier.height(8.dp))
-                TextField(value = "", onValueChange = {}, label = { Text("Cost") })
+
+                TextField(
+                    value = cost,
+                    onValueChange = { cost = it },
+                    label = { Text("Cost") }
+                )
+
                 Spacer(modifier = Modifier.height(16.dp))
-                Button(onClick = { /* 先不用实现保存 */ }) {
+
+                Button(onClick = {
+                    db.insertRecord(hospital, cost)
+                    Toast.makeText(this@AddRecordActivity, "Saved", Toast.LENGTH_SHORT).show()
+                }) {
                     Text("Save")
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Button(onClick = {
+                    val data = db.getRecords()
+                    Toast.makeText(this@AddRecordActivity, data.ifEmpty { "No records" }, Toast.LENGTH_LONG).show()
+                }) {
+                    Text("Show Records")
+                }
+
+                Button(onClick = {
+                    db.writableDatabase.execSQL("DELETE FROM records")
+                    Toast.makeText(this@AddRecordActivity, "All records deleted", Toast.LENGTH_SHORT).show()
+                }) {
+                    Text("Delete All Records")
                 }
             }
         }
